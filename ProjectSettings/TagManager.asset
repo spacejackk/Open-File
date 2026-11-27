@@ -7,6 +7,7 @@ TagManager:
   - White
   - Black
   - Open
+  - Attack
   layers:
   - Default
   - TransparentFX

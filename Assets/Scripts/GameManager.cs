@@ -7,19 +7,24 @@ using System.Collections.Generic;
 public class GameManager : MonoBehaviour
 {
 	public int player;
+	public int attack;
+	public string mode;
 	public Grid grid;
 	public GameObject[] white;
 	public GameObject[] black;
 	public GameObject openPrefab;
-	public GameObject moveButton;
+	public GameObject attackPrefab;
+	public GameObject selected;
 	public CameraController cam;
+	public UIManager ui;
+	private GameObject atckParent;
 	private Vector3 posCheck;
 	private List<Vector3> positions;
-	private GameObject selected;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         player = 1;
+		mode = "move";
 		positions = new List<Vector3>();
 		foreach (GameObject piece in white){
 			piece.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(piece.transform.position));
@@ -36,118 +41,193 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
-			RaycastHit2D hit = Physics2D.GetRayIntersection(Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue()));
-            if (hit.collider != null){
-                Debug.Log("Hit: " + hit.collider.gameObject.name);
-				if (player == 1 && hit.collider.CompareTag("White")){
-					if (selected == null){
-						posCheck = positions[Array.IndexOf(white, hit.collider.gameObject)];
-						if (hit.collider.gameObject.name.Contains("Pawn") || hit.collider.gameObject.name.Contains("King")){
-							spawnBehind(openPrefab, posCheck.x, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 1.44f, 0.001f);
+		if (Pointer.current != null){
+			if (mode == "move"){
+				if (Pointer.current.press.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
+					RaycastHit2D hit = Physics2D.GetRayIntersection(Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue()));
+					if (hit.collider != null){
+						Debug.Log("Hit: " + hit.collider.gameObject.name);
+						if (selected == null){
+							if (player == 1 && hit.collider.CompareTag("White")){
+								posCheck = positions[Array.IndexOf(white, hit.collider.gameObject)];
+								selected = hit.collider.gameObject;
+							}
+							else if (player == 2 && hit.collider.CompareTag("Black")){
+								posCheck = positions[Array.IndexOf(black, hit.collider.gameObject)];
+								selected = hit.collider.gameObject;
+							}
+							if (selected != null){
+								if (hit.collider.gameObject.name.Contains("Pawn") || hit.collider.gameObject.name.Contains("King")){
+									spawnBehind(openPrefab, posCheck.x, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 1.44f, 0.001f);
+								}
+								else if (hit.collider.gameObject.name.Contains("Knight")){
+									spawnBehind(openPrefab, posCheck.x, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y + 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x, posCheck.y - 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 2.88f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y - 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y + 1.44f, 0.001f);
+									spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y - 1.44f, 0.001f);
+								}
+								else if (hit.collider.gameObject.name.Contains("Bishop")){
+									Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
+									for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y - i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y - i, 0.001f);
+									}
+								}
+								else if (hit.collider.gameObject.name.Contains("Rook")){
+									Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
+									for (float i = 1.44f; posCheck.x + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x, posCheck.y - i, 0.001f);
+									}
+								}
+								else if (hit.collider.gameObject.name.Contains("Queen")){
+									Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
+									for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y - i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y - i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x + i, posCheck.y, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.x - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x - i, posCheck.y, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.y + i < 10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x, posCheck.y + i, 0.001f);
+									}
+									for (float i = 1.44f; posCheck.y - i > -10f; i += 1.44f){
+										spawnBehind(openPrefab, posCheck.x, posCheck.y - i, 0.001f);
+									}
+								}
+							}
 						}
-						else if (hit.collider.gameObject.name.Contains("Knight")){
-							spawnBehind(openPrefab, posCheck.x, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y + 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y + 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y + 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x, posCheck.y - 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 1.44f, posCheck.y - 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 1.44f, posCheck.y - 2.88f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x + 2.88f, posCheck.y - 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y + 1.44f, 0.001f);
-							spawnBehind(openPrefab, posCheck.x - 2.88f, posCheck.y - 1.44f, 0.001f);
+						else if (hit.collider.gameObject.CompareTag("Open")){
+							selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(hit.transform.position));
+							ui.moveButton.SetActive(true);
 						}
-						else if (hit.collider.gameObject.name.Contains("Bishop")){
-							Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
-							for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y - i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y - i, 0.001f);
-							}
+					}
+					else if (selected != null){
+						selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z)));
+						selected = null;
+						ui.moveButton.SetActive(false);
+						foreach (GameObject open in GameObject.FindGameObjectsWithTag("Open")){
+							Destroy(open);
 						}
-						else if (hit.collider.gameObject.name.Contains("Rook")){
-							Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
-							for (float i = 1.44f; posCheck.x + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x, posCheck.y - i, 0.001f);
-							}
-						}
-						else if (hit.collider.gameObject.name.Contains("Queen")){
-							Instantiate(openPrefab, grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z))), openPrefab.transform.rotation);
-							for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x + i < 10f && posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y - i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f && posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y - i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x + i, posCheck.y, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.x - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x - i, posCheck.y, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.y + i < 10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x, posCheck.y + i, 0.001f);
-							}
-							for (float i = 1.44f; posCheck.y - i > -10f; i += 1.44f){
-								spawnBehind(openPrefab, posCheck.x, posCheck.y - i, 0.001f);
-							}
-						}
-						selected = hit.collider.gameObject;
 					}
 				}
-				else if (hit.collider.gameObject.CompareTag("Open")){
-					selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(hit.transform.position));
-					moveButton.SetActive(true);
+			}
+			else if (mode == "attack"){
+				Vector2 mousePos = Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
+				Vector2 offset = mousePos - (Vector2)selected.transform.position;
+				if (selected.name.Contains("Pawn") && attack != 0){
+					//left
+					if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y) && offset.x < 0){
+						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+							atckParent.transform.position = new Vector3(posCheck.x - 1.44f, posCheck.y, 0.001f);
+						}
+					}
+					//right
+					else if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y) && offset.x > 0){
+						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+							atckParent.transform.position = new Vector3(posCheck.x + 1.44f, posCheck.y, 0.001f);
+						}
+					}
+					//down
+					else if (offset.y < 0){
+						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+							atckParent.transform.position = new Vector3(posCheck.x, posCheck.y - 1.44f, 0.001f);
+						}
+					}
+					//up
+					else if (offset.y > 0){
+						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+							atckParent.transform.position = new Vector3(posCheck.x, posCheck.y + 1.44f, 0.001f);
+						}
+					}
 				}
-            }
-			else if (selected != null){
-				selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z)));
-				selected = null;
-				moveButton.SetActive(false);
-				foreach (GameObject open in GameObject.FindGameObjectsWithTag("Open")){
-					Destroy(open);
+				if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
+					RaycastHit2D[] hits = Physics2D.GetRayIntersectionAll(Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue()));
+					if (hits != null){
+						int two = 0;
+						Collider2D hurt = null;
+						foreach (RaycastHit2D hit in hits){
+							if (hit.collider != null){
+								if (player == 1 && hit.collider.CompareTag("Black")){
+									two++;
+									hurt = hit.collider;
+								}
+								else if (player == 2 && hit.collider.CompareTag("White")){
+									two++;
+									hurt = hit.collider;
+								}
+								else if (hit.collider.CompareTag("Attack")){
+									two++;
+								}
+							}
+						}
+						if (two == 2){
+							Debug.Log("Successfully attacked!");
+							if (selected.name.Contains("Pawn")){
+								if (attack == 1 || attack == 2){
+									hurt.GetComponent<PieceManager>().hp -= 5f;
+								}
+							}
+							nextPlayer();
+						}
+					}
 				}
 			}
         }
@@ -170,11 +250,60 @@ public class GameManager : MonoBehaviour
 				positions[Array.IndexOf(black, piece)] = piece.transform.position;
 			}
 		}
-		selected = null;
-		moveButton.SetActive(false);
+		mode = "attack";
 		foreach (GameObject open in GameObject.FindGameObjectsWithTag("Open")){
 			Destroy(open);
 		}
+		if (selected.name.Contains("Pawn")){
+			ui.pawnAttacks.SetActive(true);
+		}
+		ui.skipButton.SetActive(true);
 	}
 	
+	public void attackSpace(int type){
+		attack = type;
+		posCheck = selected.transform.position;
+		if (type == 0){
+			Destroy(atckParent);
+		}
+		else if (selected.name.Contains("Pawn")){
+			atckParent = new GameObject("Attack Spaces");
+			atckParent.transform.position = posCheck;
+			if (type == 1){
+				spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+			}
+			else if (type == 2){
+				spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+				spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+			}
+			foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+				atck.transform.SetParent(atckParent.transform);
+			}
+		}
+	}
+	
+	public void nextPlayer(){
+		if (player == 1){
+			player = 2;
+			positions = new List<Vector3>();
+			foreach (GameObject piece in black){
+				positions.Add(piece.transform.position);
+			}
+		}
+		else if (player == 2){
+			player = 1;
+			positions = new List<Vector3>();
+			foreach (GameObject piece in white){
+				positions.Add(piece.transform.position);
+			}
+		}
+		foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+			Destroy(atck);
+		}
+		ui.pawnAttacks.SetActive(false);
+		ui.skipButton.SetActive(false);
+		selected = null;
+		attack = 0;
+		mode = "move";
+	}
 }
