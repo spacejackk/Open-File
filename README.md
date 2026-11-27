@@ -6,4 +6,6 @@ Development Log\
 11/16 (2 hours): Design doc + pitch slides\
 11/17 (1 hour): Camera movement + basic piece selection\
 11/18 (2 hours): Basic piece selection + movement\
-11/23 (2 hours): Specific piece movement\
+11/23 (2 hours): Specific piece movement + created Github\
+11/25 (1 hour): Basic attack selection + skipping attack phase\
+11/26 (3 hours): Functional attacks + hp bars\
