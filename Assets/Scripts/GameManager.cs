@@ -41,10 +41,10 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-		if (Pointer.current != null){
+		if (Mouse.current != null){
 			if (mode == "move"){
-				if (Pointer.current.press.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
-					RaycastHit2D hit = Physics2D.GetRayIntersection(Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue()));
+				if (Mouse.current.leftButton.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
+					RaycastHit2D hit = Physics2D.GetRayIntersection(Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue()));
 					if (hit.collider != null){
 						Debug.Log("Hit: " + hit.collider.gameObject.name);
 						if (selected == null){
@@ -152,13 +152,13 @@ public class GameManager : MonoBehaviour
 						}
 						else if (hit.collider.gameObject.CompareTag("Open")){
 							selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(hit.transform.position));
-							ui.moveButton.SetActive(true);
+							ui.goButton.SetActive(true);
 						}
 					}
 					else if (selected != null){
 						selected.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(posCheck.x, posCheck.y, posCheck.z)));
 						selected = null;
-						ui.moveButton.SetActive(false);
+						ui.goButton.SetActive(false);
 						foreach (GameObject open in GameObject.FindGameObjectsWithTag("Open")){
 							Destroy(open);
 						}
@@ -168,7 +168,7 @@ public class GameManager : MonoBehaviour
 			else if (mode == "attack"){
 				Vector2 mousePos = Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
 				Vector2 offset = mousePos - (Vector2)selected.transform.position;
-				if (selected.name.Contains("Pawn") && attack != 0){
+				if (attack != 0){
 					//left
 					if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y) && offset.x < 0){
 						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
@@ -179,14 +179,14 @@ public class GameManager : MonoBehaviour
 					//right
 					else if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y) && offset.x > 0){
 						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
-							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, -90f);
 							atckParent.transform.position = new Vector3(posCheck.x + 1.44f, posCheck.y, 0.001f);
 						}
 					}
 					//down
 					else if (offset.y < 0){
 						foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
-							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+							atckParent.transform.rotation = Quaternion.Euler(0f, 0f, 180f);
 							atckParent.transform.position = new Vector3(posCheck.x, posCheck.y - 1.44f, 0.001f);
 						}
 					}
@@ -198,35 +198,9 @@ public class GameManager : MonoBehaviour
 						}
 					}
 				}
-				if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
-					RaycastHit2D[] hits = Physics2D.GetRayIntersectionAll(Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue()));
-					if (hits != null){
-						int two = 0;
-						Collider2D hurt = null;
-						foreach (RaycastHit2D hit in hits){
-							if (hit.collider != null){
-								if (player == 1 && hit.collider.CompareTag("Black")){
-									two++;
-									hurt = hit.collider;
-								}
-								else if (player == 2 && hit.collider.CompareTag("White")){
-									two++;
-									hurt = hit.collider;
-								}
-								else if (hit.collider.CompareTag("Attack")){
-									two++;
-								}
-							}
-						}
-						if (two == 2){
-							Debug.Log("Successfully attacked!");
-							if (selected.name.Contains("Pawn")){
-								if (attack == 1 || attack == 2){
-									hurt.GetComponent<PieceManager>().hp -= 5f;
-								}
-							}
-							nextPlayer();
-						}
+				if (Mouse.current.rightButton.wasPressedThisFrame && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())){
+					if (attack != 0){
+						hitPlayer();
 					}
 				}
 			}
@@ -254,8 +228,10 @@ public class GameManager : MonoBehaviour
 		foreach (GameObject open in GameObject.FindGameObjectsWithTag("Open")){
 			Destroy(open);
 		}
-		if (selected.name.Contains("Pawn")){
-			ui.pawnAttacks.SetActive(true);
+		foreach (GameObject atcks in ui.pieceAttacks){
+			if (selected.name.Contains(atcks.name)){
+				atcks.SetActive(true);
+			}
 		}
 		ui.skipButton.SetActive(true);
 	}
@@ -263,23 +239,138 @@ public class GameManager : MonoBehaviour
 	public void attackSpace(int type){
 		attack = type;
 		posCheck = selected.transform.position;
-		if (type == 0){
-			Destroy(atckParent);
-		}
-		else if (selected.name.Contains("Pawn")){
+		DestroyImmediate(atckParent);
+		if (type != 0){
 			atckParent = new GameObject("Attack Spaces");
 			atckParent.transform.position = posCheck;
-			if (type == 1){
-				spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+			if (selected.name.Contains("Pawn")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+				}
+				else if (type == 2){
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+				}
+				else if (type == 3){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+				}
 			}
-			else if (type == 2){
-				spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
-				spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+			else if (selected.name.Contains("Knight")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y + 1.44f, 0.001f);
+				}
+				else if (type == 2 || type == 3){
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 2.88f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 2.88f, selected.transform.position.y, 0.001f);
+				}
+			}
+			else if (selected.name.Contains("Bishop")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 2.88f, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 2.88f, selected.transform.position.y + 1.44f, 0.001f);
+				}
+				else if (type == 2){
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y - 2.88f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y - 2.88f, 0.001f);
+				}
+				else if (type == 3){
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 2.88f, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 4.32f, selected.transform.position.y + 2.88f, 0.001f);
+				}
+			}
+			else if (selected.name.Contains("Rook")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 2.88f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 4.32f, 0.001f);
+				}
+				else if (type == 2){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 2.88f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y - 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 2.88f, selected.transform.position.y - 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 4.32f, selected.transform.position.y - 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y - 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 2.88f, selected.transform.position.y - 1.44f, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 4.32f, selected.transform.position.y - 1.44f, 0.001f);
+				}
+			}
+			else if (selected.name.Contains("Queen")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x + 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x - 1.44f, selected.transform.position.y, 0.001f);
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y + 1.44f, 0.001f);
+				}
+			}
+			else if (selected.name.Contains("King")){
+				if (type == 1){
+					spawnBehind(attackPrefab, selected.transform.position.x, selected.transform.position.y, 0.001f);
+				}
 			}
 			foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
 				atck.transform.SetParent(atckParent.transform);
 			}
 		}
+	}
+	
+	public void hitPlayer(){
+		Debug.Log("Successfully attacked!");
+		float hurt = 0f;
+		if (selected.name.Contains("Pawn")){
+			if (attack == 1 || attack == 2 || attack == 3){
+				hurt += 5f;
+			}
+		}
+		else if (selected.name.Contains("Knight")){
+			if (attack == 1){
+				hurt += 7f;
+			}
+		}
+		else if (selected.name.Contains("Bishop")){
+			if (attack == 1){
+				hurt += 3f;
+			}
+		}
+		else if (selected.name.Contains("Rook")){
+			if (attack == 1){
+				hurt += 10f;
+			}
+		}
+		else if (selected.name.Contains("Queen")){
+			if (attack == 1){
+				hurt += 13f;
+			}
+		}
+		else if (selected.name.Contains("King")){
+			if (attack == 1){
+				hurt += 3f;
+			}
+		}
+		foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
+			BoxCollider2D atckCollider = atck.GetComponent<BoxCollider2D>();
+			Bounds atckBounds = atckCollider.bounds;
+			atckCollider.enabled = false;
+			Collider2D atcked = Physics2D.OverlapBox(atckBounds.center, atckBounds.size, atck.transform.eulerAngles.z);
+			if (atcked != null){
+				atcked.GetComponent<PieceManager>().hp -= hurt;
+			}
+			atckCollider.enabled = true;
+		}
+		nextPlayer();
 	}
 	
 	public void nextPlayer(){
@@ -300,7 +391,9 @@ public class GameManager : MonoBehaviour
 		foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
 			Destroy(atck);
 		}
-		ui.pawnAttacks.SetActive(false);
+		foreach (GameObject atckSet in ui.pieceAttacks){
+			atckSet.SetActive(false);
+		}
 		ui.skipButton.SetActive(false);
 		selected = null;
 		attack = 0;

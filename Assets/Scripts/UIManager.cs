@@ -3,9 +3,9 @@ using UnityEngine.EventSystems;
 
 public class UIManager : MonoBehaviour, IPointerClickHandler
 {
-	public GameObject moveButton;
+	public GameObject goButton;
 	public GameObject skipButton;
-	public GameObject pawnAttacks;
+	public GameObject[] pieceAttacks;
 	public GameManager gameManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,9 +23,9 @@ public class UIManager : MonoBehaviour, IPointerClickHandler
         GameObject clicked = eventData.pointerCurrentRaycast.gameObject;
         if (clicked != null){
             Debug.Log("Clicked UI Image on Canvas: " + clicked.name);
-            if (clicked.name.Contains("Move")){
-				moveButton.SetActive(false);
-                gameManager.recheckPos();
+            if (clicked.name.Contains("Go")){
+				goButton.SetActive(false);
+				gameManager.recheckPos();
             }
 			else if (clicked.name.Contains("Skip") && gameManager.mode == "attack"){
 				gameManager.nextPlayer();
