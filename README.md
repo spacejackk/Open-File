@@ -8,4 +8,5 @@ Development Log\
 11/18 (2 hours): Basic piece selection + movement\
 11/23 (2 hours): Specific piece movement + created Github\
 11/25 (1 hour): Basic attack selection + skipping attack phase\
-11/26 (3 hours): Functional attacks + hp bars
+11/26 (3 hours): Functional attacks + hp bars\
+11/30 (3 hours): Attack controls fix + half of piece abilities
