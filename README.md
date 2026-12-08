@@ -9,4 +9,8 @@ Development Log\
 11/23 (2 hours): Specific piece movement + created Github\
 11/25 (1 hour): Basic attack selection + skipping attack phase\
 11/26 (3 hours): Functional attacks + hp bars\
-11/30 (3 hours): Attack controls fix + half of piece abilities
+11/30 (3 hours): Attack controls fix + half of piece abilities\
+12/1 (1 hour): All piece abilities\
+12/2 (1 hour): Healing + buffing/debuffing\
+12/4 (1 hour): Updated UI\
+12/7 (3 hours): Changing attack sprites + detecting check + moving cut in
