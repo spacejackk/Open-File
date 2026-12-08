@@ -14,7 +14,7 @@ public class UIManager : MonoBehaviour, IPointerClickHandler
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+		
     }
 
     // Update is called once per frame
@@ -50,14 +50,24 @@ public class UIManager : MonoBehaviour, IPointerClickHandler
 	
 	public IEnumerator cutInAnim(string type){
 		gameManager.paused = true;
-		bool cutInPlaying = true;
 		if (type == "check"){
-			cutIn.GetComponent<Image>().sprite = cutInSprites[0];
+			//cutIn.GetComponent<Image>().sprite = cutInSprites[0];
 		}
-		while (cutInPlaying == true){
-			cutInPlaying = false;
+		RectTransform rect = cutIn.GetComponent<RectTransform>();
+        cutIn.transform.position = new Vector3(-((rect.rect.width * rect.lossyScale.x) / 2f), Screen.height / 2f, 0f);
+		Vector3 target = new Vector3(Screen.width / 2f, Screen.height / 2f, 0f);
+		while (Vector3.Distance(cutIn.transform.position, target) > 0.01f){
+			cutIn.transform.position = Vector3.MoveTowards(cutIn.transform.position, target, 1500f * Time.deltaTime);
+			yield return null;
 		}
-		yield return new WaitForSeconds(0.3f);
+		cutIn.transform.position = target;
+		yield return new WaitForSeconds(1f);
+		target = new Vector3(Screen.width + ((rect.rect.width * rect.lossyScale.x) / 2f), Screen.height / 2f, 0f);
+		while (Vector3.Distance(cutIn.transform.position, target) > 0.01f){
+			cutIn.transform.position = Vector3.MoveTowards(cutIn.transform.position, target, 1500f * Time.deltaTime);
+			yield return null;
+		}
+		cutIn.transform.position = new Vector3(-((rect.rect.width * rect.lossyScale.x) / 2f), Screen.height / 2f, 0f);
 		gameManager.paused = false;
 		gameManager.nextPlayer();
 	}
