@@ -8,6 +8,8 @@ TagManager:
   - Black
   - Open
   - Attack
+  - Heal
+  - Buff
   layers:
   - Default
   - TransparentFX

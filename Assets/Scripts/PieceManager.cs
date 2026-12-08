@@ -1,23 +1,36 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
+using System.Collections.Generic;
 
 public class PieceManager : MonoBehaviour
 {
 	public float hp;
 	public float maxHp;
+	public float attackBuff;
+	public TMP_Text buffText;
+	public List<Vector2> attackpos;
+	public Sprite[] sprites;
+	public SpriteRenderer sprite;
 	private GameObject hpBar;
 	private Transform hpTrans;
 	private BoxCollider2D collide;
-	private SpriteRenderer sprite;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+		attackBuff = 1.0f;
         sprite = GetComponent<SpriteRenderer>();
 		collide = GetComponent<BoxCollider2D>();
 		hpBar = transform.Find("Max").gameObject;
 		hpTrans = transform.Find("Max/HP");
+		buffText = transform.Find("Max/Canvas/Buff").gameObject.GetComponent<TMP_Text>();
+		buffText.text = attackBuff + "x Atck";
 		if (gameObject.name.Contains("Pawn")){
 			maxHp = 50f;
+			attackpos.Add(new Vector2(1.44f, 0f));
+			attackpos.Add(new Vector2(-1.44f, 0f));
+			attackpos.Add(new Vector2(0f, 1.44f));
+			attackpos.Add(new Vector2(0f, -1.44f));
 		}
 		else if (gameObject.name.Contains("Knight")){
 			maxHp = 100f;
@@ -35,6 +48,7 @@ public class PieceManager : MonoBehaviour
 			maxHp = 1f;
 		}
 		hp = maxHp;
+		sprite.sprite = sprites[0];
     }
 
     // Update is called once per frame
@@ -50,6 +64,10 @@ public class PieceManager : MonoBehaviour
 			else{
 				hpBar.SetActive(false);
 			}
+		}
+		buffText.text = "x" + attackBuff + " Atck";
+		if (hp <= 0f){
+			Destroy(gameObject);
 		}
 		
     }
