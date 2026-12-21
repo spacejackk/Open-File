@@ -13,4 +13,13 @@ Development Log\
 12/1 (1 hour): All piece abilities\
 12/2 (1 hour): Healing + buffing/debuffing\
 12/4 (1 hour): Updated UI\
-12/7 (3 hours): Changing attack sprites + detecting check + moving cut in
+12/7 (3 hours): Changing attack sprites + detecting check + moving cut in\
+12/8 (2 hours): Pawn sprites\
+12/13 (2 hours): Rook sprites\
+12/14 (2 hours): Knight sprites\
+12/15 (3 hours): Bishop sprites + music\
+12/16 (2 hours): Queen sprites\
+12/17 (2 hours): King sprites\
+12/19 (3 hours): Dead sprites + basic menus + vulnerability\
+12/20 (4 hours): UI sprites + menus fix\
+12/21 (2 hours): Music + misc fixes
