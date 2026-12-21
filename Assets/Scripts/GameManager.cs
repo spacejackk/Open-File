@@ -28,20 +28,9 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        player = 1;
-		mode = "move";
-		paused = false;
-		positions = new List<Vector3>();
-		foreach (GameObject piece in white){
-			piece.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(piece.transform.position));
-		}
-		foreach (GameObject piece in black){
-			piece.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(piece.transform.position));
-		}
-		foreach (GameObject piece in white){
-			positions.Add(piece.transform.position);
-		}
-		posCheck = Vector3.zero;
+		Screen.SetResolution(1920, 1080, FullScreenMode.FullScreenWindow);
+        paused = true;
+		cam.playSong(0);
     }
 
     // Update is called once per frame
@@ -56,11 +45,15 @@ public class GameManager : MonoBehaviour
 						if (selected == null){
 							if (player == 1 && hit.collider.CompareTag("White")){
 								posCheck = positions[Array.IndexOf(white, hit.collider.gameObject)];
-								selected = hit.collider.gameObject;
+								if (hit.collider.gameObject.GetComponent<PieceManager>().dead == false){
+									selected = hit.collider.gameObject;
+								}
 							}
 							else if (player == 2 && hit.collider.CompareTag("Black")){
 								posCheck = positions[Array.IndexOf(black, hit.collider.gameObject)];
-								selected = hit.collider.gameObject;
+								if (hit.collider.gameObject.GetComponent<PieceManager>().dead == false){
+									selected = hit.collider.gameObject;
+								}
 							}
 							if (selected != null){
 								if (hit.collider.gameObject.name.Contains("Pawn") || hit.collider.gameObject.name.Contains("King")){
@@ -213,6 +206,24 @@ public class GameManager : MonoBehaviour
         }
     }
 	
+	public void startGame(){
+		player = 1;
+		mode = "move";
+		paused = false;
+		positions = new List<Vector3>();
+		foreach (GameObject piece in white){
+			piece.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(piece.transform.position));
+		}
+		foreach (GameObject piece in black){
+			piece.transform.position = grid.GetCellCenterWorld(grid.WorldToCell(piece.transform.position));
+		}
+		foreach (GameObject piece in white){
+			positions.Add(piece.transform.position);
+		}
+		posCheck = Vector3.zero;
+		cam.playSong(1);
+	}
+	
 	void spawnBehind(GameObject prefab, float x, float y, float offset){
 		Vector3 pos = grid.GetCellCenterWorld(grid.WorldToCell(new Vector3(x, y, 0)));
 		pos.z += offset;
@@ -250,11 +261,17 @@ public class GameManager : MonoBehaviour
 					atcks.SetActive(true);
 				}
 			}
-			mode = "attack";
 			ui.skipButton.SetActive(true);
+			mode = "attack";
 		}
 		else{
-			ui.StartCoroutine(ui.cutInAnim("check"));
+			selected.GetComponent<PieceManager>().vulnerable = true;
+			if (player == 1){
+				ui.StartCoroutine(ui.cutInAnim("black"));
+			}
+			else if (player == 2){
+				ui.StartCoroutine(ui.cutInAnim("white"));
+			}
 		}
 	}
 	
@@ -472,18 +489,42 @@ public class GameManager : MonoBehaviour
 	}
 	
 	public void nextPlayer(){
+		mode = "move";
+		selected = null;
+		ui.skipButton.SetActive(false);
+		attack = 0;
 		if (player == 1){
+			if (black[4].GetComponent<PieceManager>().dead == true){
+				ui.StartCoroutine(ui.winScreen("white"));
+				cam.playSong(2);
+			}
 			player = 2;
 			positions = new List<Vector3>();
 			foreach (GameObject piece in black){
 				positions.Add(piece.transform.position);
+				PieceManager pieceManager = piece.GetComponent<PieceManager>();
+				if (pieceManager.vulnerable == true){
+					pieceManager.vulnerable = false;
+					selected = piece;
+					mode = "attack";
+				}
 			}
 		}
 		else if (player == 2){
+			if (white[4].GetComponent<PieceManager>().dead == true){
+				ui.StartCoroutine(ui.winScreen("black"));
+				cam.playSong(2);
+			}
 			player = 1;
 			positions = new List<Vector3>();
 			foreach (GameObject piece in white){
 				positions.Add(piece.transform.position);
+				PieceManager pieceManager = piece.GetComponent<PieceManager>();
+				if (pieceManager.vulnerable == true && pieceManager.dead == false){
+					pieceManager.vulnerable = false;
+					selected = piece;
+					mode = "attack";
+				}
 			}
 		}
 		foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
@@ -498,32 +539,40 @@ public class GameManager : MonoBehaviour
 		foreach (GameObject atckSet in ui.pieceAttacks){
 			atckSet.SetActive(false);
 		}
-		ui.skipButton.SetActive(false);
-		selected = null;
-		attack = 0;
-		mode = "move";
+		if (mode == "attack"){
+			foreach (GameObject atcks in ui.pieceAttacks){
+				if (selected.name.Contains(atcks.name)){
+					atcks.SetActive(true);
+				}
+			}
+			ui.skipButton.SetActive(true);
+		}
 	}
 	
 	private IEnumerator pieceAnim(string type, float hurt){
 		paused = true;
 		PieceManager pieceManager = selected.GetComponent<PieceManager>();
 		pieceManager.sprite.sprite = pieceManager.sprites[1];
-		yield return new WaitForSeconds(0.3f);
 		if (type == "attack"){
-			pieceManager.sprite.sprite = pieceManager.sprites[2];
 			foreach (GameObject atck in GameObject.FindGameObjectsWithTag("Attack")){
 				BoxCollider2D atckCollider = atck.GetComponent<BoxCollider2D>();
 				Bounds atckBounds = atckCollider.bounds;
 				atckCollider.enabled = false;
 				Collider2D atcked = Physics2D.OverlapBox(atckBounds.center, atckBounds.size, atck.transform.eulerAngles.z);
 				if (atcked != null){
-					atcked.GetComponent<PieceManager>().hp -= hurt * pieceManager.attackBuff;
+					PieceManager atckedManager = atcked.GetComponent<PieceManager>();
+					if (atckedManager.vulnerable == true){
+						atckedManager.hp = 0f;
+					}
+					else{
+						atckedManager.hp -= hurt * pieceManager.attackBuff;
+					}
+					atcked.GetComponent<SpriteRenderer>().color = Color.red;
 				}
 				atckCollider.enabled = true;
 			}
 		}
 		else if (type == "buff"){
-			pieceManager.sprite.sprite = pieceManager.sprites[3];
 			foreach (GameObject buff in GameObject.FindGameObjectsWithTag("Buff")){
 				BoxCollider2D buffCollider = buff.GetComponent<BoxCollider2D>();
 				Bounds buffBounds = buffCollider.bounds;
@@ -537,12 +586,12 @@ public class GameManager : MonoBehaviour
 					else if (attack == 3){
 						pieceScript.attackBuff -= 0.5f;
 					}
+					buffed.GetComponent<SpriteRenderer>().color = Color.blue;
 				}
 				buffCollider.enabled = true;
 			}
 		}
 		else if (type == "heal"){
-			pieceManager.sprite.sprite = pieceManager.sprites[4];
 			foreach (GameObject heal in GameObject.FindGameObjectsWithTag("Heal")){
 				BoxCollider2D healCollider = heal.GetComponent<BoxCollider2D>();
 				Bounds healBounds = healCollider.bounds;
@@ -550,14 +599,19 @@ public class GameManager : MonoBehaviour
 				Collider2D healed = Physics2D.OverlapBox(healBounds.center, healBounds.size, heal.transform.eulerAngles.z);
 				if (healed != null){
 					healed.GetComponent<PieceManager>().hp -= hurt;
+					healed.GetComponent<SpriteRenderer>().color = Color.green;
 				}
 				healCollider.enabled = true;
 			}
 		}
-		yield return new WaitForSeconds(0.3f);
-		pieceManager.sprite.sprite = pieceManager.sprites[1];
-		yield return new WaitForSeconds(0.3f);
+		yield return new WaitForSeconds(0.5f);
 		pieceManager.sprite.sprite = pieceManager.sprites[0];
+		foreach (GameObject piece in white){
+			piece.GetComponent<SpriteRenderer>().color = Color.white;
+		}
+		foreach (GameObject piece in black){
+			piece.GetComponent<SpriteRenderer>().color = Color.white;
+		}
 		paused = false;
 		nextPlayer();
 	}
